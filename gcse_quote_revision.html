@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCSE RS — Quote Revision</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #f5f2ed;
+  --surface: #ffffff;
+  --border: #e0dbd3;
+  --border-hover: #b8b0a4;
+  --text: #1a1714;
+  --text-muted: #6b6560;
+  --accent: #3b2d8a;
+  --accent-light: #eeecfb;
+  --accent-mid: #534AB7;
+  --correct: #2a6644;
+  --correct-bg: #edf7f1;
+  --correct-border: #8ec9a8;
+  --wrong: #922b2b;
+  --wrong-bg: #fdf0f0;
+  --wrong-border: #e8a0a0;
+  --serif: 'DM Serif Display', Georgia, serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+}
+body { font-family: var(--sans); background: var(--bg); color: var(--text); min-height: 100vh; padding: 1.5rem 1rem 4rem; }
+
+/* HEADER */
+header { max-width: 960px; margin: 0 auto 1.5rem; display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+header h1 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; }
+header span { font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* TOOLBAR */
+.toolbar { max-width: 960px; margin: 0 auto 1.25rem; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.toolbar label { font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+select { font-family: var(--sans); font-size: 13px; padding: 6px 28px 6px 10px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; appearance: none; -webkit-appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6560' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 8px center; }
+select:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+
+/* MODE TABS */
+.modes { max-width: 960px; margin: 0 auto 1.5rem; display: flex; gap: 8px; flex-wrap: wrap; }
+.mode-btn { font-family: var(--sans); font-size: 13px; padding: 7px 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text-muted); cursor: pointer; transition: all 0.15s; }
+.mode-btn:hover { border-color: var(--border-hover); color: var(--text); }
+.mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+.wrapper { max-width: 960px; margin: 0 auto; }
+
+/* SCORE BAR */
+.scorebar { display: flex; gap: 8px; align-items: center; margin-left: auto; }
+.pill { font-size: 12px; font-weight: 500; padding: 3px 10px; border-radius: 20px; border: 1px solid transparent; }
+.pill-correct { background: var(--correct-bg); color: var(--correct); border-color: var(--correct-border); }
+.pill-wrong   { background: var(--wrong-bg); color: var(--wrong); border-color: var(--wrong-border); }
+.pill-remain  { background: var(--accent-light); color: var(--accent); border-color: #a89fdc; }
+
+.btn { font-family: var(--sans); font-size: 13px; padding: 7px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); cursor: pointer; transition: background 0.12s, border-color 0.12s; }
+.btn:hover { background: var(--bg); border-color: var(--border-hover); }
+.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 500; }
+.btn.primary:hover { background: var(--accent-mid); border-color: var(--accent-mid); }
+
+.progress-wrap { height: 3px; background: var(--border); border-radius: 3px; overflow: hidden; margin: 1rem 0 0; }
+.progress-bar { height: 100%; background: var(--accent); border-radius: 3px; transition: width 0.3s; }
+
+.banner { display: none; margin-top: 1.5rem; padding: 1.5rem; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); text-align: center; }
+.banner h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; margin-bottom: 6px; }
+.banner p { font-size: 13px; color: var(--text-muted); margin-bottom: 1rem; }
+
+/* ===== MODE 1: MATCH ===== */
+.match-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 1rem; }
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media (max-width: 600px) { .match-grid { grid-template-columns: 1fr; } }
+.col-head { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+.col { display: flex; flex-direction: column; gap: 7px; }
+.card { padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); cursor: pointer; font-size: 13px; line-height: 1.55; color: var(--text); transition: border-color 0.12s, background 0.12s, transform 0.1s; user-select: none; }
+.card:hover:not(.correct):not(.locked) { border-color: var(--border-hover); transform: translateY(-1px); }
+.card.selected { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+.card.correct  { border-color: var(--correct-border); background: var(--correct-bg); color: var(--correct); cursor: default; }
+.card.locked   { opacity: 0.3; cursor: default; }
+.card .ref { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.card.correct .ref { color: var(--correct); opacity: 0.7; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-5px)} 40%{transform:translateX(5px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+.shake { animation: shake 0.4s ease; border-color: var(--wrong-border) !important; background: var(--wrong-bg) !important; color: var(--wrong) !important; }
+.batch-label { font-size: 12px; color: var(--text-muted); margin-bottom: 0.75rem; }
+
+/* ===== MODE 2: SORT ===== */
+.sort-card { max-width: 600px; margin: 0 auto 1.5rem; padding: 1.75rem 2rem; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); text-align: center; }
+.sort-card .quote-text { font-family: var(--serif); font-size: 1.3rem; font-weight: 400; line-height: 1.5; margin-bottom: 0.75rem; }
+.sort-card .quote-ref { font-size: 12px; color: var(--text-muted); margin-bottom: 1.5rem; }
+.sort-buckets { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 600px; margin: 0 auto; }
+.bucket-btn { font-family: var(--sans); font-size: 13px; padding: 8px 16px; border: 1px solid var(--border); border-radius: 20px; background: var(--surface); color: var(--text); cursor: pointer; transition: all 0.15s; }
+.bucket-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+.bucket-btn.correct-ans { border-color: var(--correct-border) !important; background: var(--correct-bg) !important; color: var(--correct) !important; }
+.bucket-btn.wrong-ans   { border-color: var(--wrong-border) !important; background: var(--wrong-bg) !important; color: var(--wrong) !important; }
+.sort-feedback { max-width: 600px; margin: 1rem auto 0; font-size: 13px; text-align: center; min-height: 20px; color: var(--text-muted); }
+.sort-counter { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 1rem; }
+
+/* ===== MODE 3: COMPLETE ===== */
+.complete-card { max-width: 600px; margin: 0 auto 1.5rem; padding: 1.75rem 2rem; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); text-align: center; }
+.complete-card .prompt { font-size: 12px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.75rem; }
+.complete-card .partial { font-family: var(--serif); font-size: 1.3rem; line-height: 1.5; margin-bottom: 0.5rem; }
+.complete-card .quote-ref { font-size: 12px; color: var(--text-muted); }
+.options-grid { display: flex; flex-direction: column; gap: 8px; max-width: 600px; margin: 0 auto; }
+.option-btn { font-family: var(--sans); font-size: 13.5px; padding: 12px 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--text); cursor: pointer; text-align: left; line-height: 1.5; transition: all 0.12s; }
+.option-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-light); color: var(--accent); }
+.option-btn.correct { border-color: var(--correct-border); background: var(--correct-bg); color: var(--correct); }
+.option-btn.wrong   { border-color: var(--wrong-border); background: var(--wrong-bg); color: var(--wrong); }
+.option-btn:disabled { cursor: default; }
+.complete-counter { text-align: center; font-size: 13px; color: var(--text-muted); margin-bottom: 1rem; }
+.next-btn-wrap { text-align: center; margin-top: 1rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>GCSE RS — Quote Revision</h1>
+  <span>OCR Religious Studies</span>
+</header>
+
+<div class="toolbar">
+  <label for="rel-sel">Religion:</label>
+  <select id="rel-sel" onchange="onFilterChange()">
+    <option value="all">Both religions</option>
+    <option value="christianity">Christianity</option>
+    <option value="hinduism">Hinduism</option>
+  </select>
+  <label for="topic-sel">Topic:</label>
+  <select id="topic-sel" onchange="onFilterChange()"></select>
+</div>
+
+<div class="modes">
+  <button class="mode-btn active" onclick="setMode('match')">🔀 Round 1 — Match quote to meaning</button>
+  <button class="mode-btn" onclick="setMode('sort')">🗂 Round 2 — Sort by topic</button>
+  <button class="mode-btn" onclick="setMode('complete')">✏️ Round 3 — Complete the quote</button>
+</div>
+
+<div class="wrapper">
+
+  <!-- MODE 1: MATCH -->
+  <div id="mode-match">
+    <div class="match-controls">
+      <button class="btn" onclick="restartMatch()">New round</button>
+      <div class="scorebar">
+        <span class="pill pill-correct" id="m-correct">✓ 0</span>
+        <span class="pill pill-wrong"   id="m-wrong">✗ 0</span>
+        <span class="pill pill-remain"  id="m-remain">◈ 0 left</span>
+      </div>
+    </div>
+    <div class="batch-label" id="m-batch-label"></div>
+    <div class="match-grid">
+      <div><div class="col-head">Quotes</div><div class="col" id="m-quotes-col"></div></div>
+      <div><div class="col-head">Meanings</div><div class="col" id="m-defs-col"></div></div>
+    </div>
+    <div class="progress-wrap"><div class="progress-bar" id="m-prog"></div></div>
+    <div class="banner" id="m-banner"><h2 id="m-banner-title"></h2><p id="m-banner-msg"></p><button class="btn primary" onclick="restartMatch()" style="margin:0 auto">Play again</button></div>
+  </div>
+
+  <!-- MODE 2: SORT -->
+  <div id="mode-sort" style="display:none">
+    <div class="sort-counter" id="s-counter"></div>
+    <div class="sort-card">
+      <div class="quote-text" id="s-quote"></div>
+      <div class="quote-ref" id="s-ref"></div>
+    </div>
+    <div class="sort-buckets" id="s-buckets"></div>
+    <div class="sort-feedback" id="s-feedback"></div>
+    <div class="progress-wrap"><div class="progress-bar" id="s-prog"></div></div>
+    <div class="banner" id="s-banner"><h2 id="s-banner-title"></h2><p id="s-banner-msg"></p><button class="btn primary" onclick="restartSort()" style="margin:0 auto">Play again</button></div>
+  </div>
+
+  <!-- MODE 3: COMPLETE -->
+  <div id="mode-complete" style="display:none">
+    <div class="complete-counter" id="c-counter"></div>
+    <div class="complete-card">
+      <div class="prompt">Complete the quote</div>
+      <div class="partial" id="c-partial"></div>
+      <div class="quote-ref" id="c-ref"></div>
+    </div>
+    <div class="options-grid" id="c-options"></div>
+    <div class="next-btn-wrap"><button class="btn primary" id="c-next" onclick="nextComplete()" style="display:none">Next →</button></div>
+    <div class="progress-wrap"><div class="progress-bar" id="c-prog"></div></div>
+    <div class="banner" id="c-banner"><h2 id="c-banner-title"></h2><p id="c-banner-msg"></p><button class="btn primary" onclick="restartComplete()" style="margin:0 auto">Play again</button></div>
+  </div>
+
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const DATA = {
+  christianity: {
+    "Nature of God": [
+      { q: "\u201cGod is love.\u201d", ref: "1 John 4:8", meaning: "God is loving and cares for people." },
+      { q: "\u201cThe Lord our God is the only Lord.\u201d", ref: "Deuteronomy 6:4", meaning: "There is one God." },
+    ],
+    "Creation": [
+      { q: "\u201cIn the beginning, God created the heavens and the earth.\u201d", ref: "Genesis 1:1", meaning: "God made everything." },
+      { q: "\u201cGod saw all that he had made, and it was very good.\u201d", ref: "Genesis 1:31", meaning: "Creation is good." },
+    ],
+    "Incarnation": [
+      { q: "\u201cThe Word became a human being. He made his home with us.\u201d", ref: "John 1:14", meaning: "God became human in Jesus." },
+      { q: "\u201cGod loved the world so much that he gave his one and only Son.\u201d", ref: "John 3:16", meaning: "Jesus was sent to save people." },
+    ],
+    "Salvation": [
+      { q: "\u201cYou have been saved by grace, because you believed.\u201d", ref: "Ephesians 2:8", meaning: "Salvation is God\u2019s free gift." },
+      { q: "\u201cI am the way, the truth and the life.\u201d", ref: "John 14:6", meaning: "Jesus is the way to God." },
+    ],
+    "Afterlife": [
+      { q: "\u201cAnyone who believes in him will have eternal life.\u201d", ref: "John 3:16", meaning: "Believers live forever with God." },
+      { q: "\u201cThe result of sin is death. But God gives eternal life.\u201d", ref: "Romans 6:23", meaning: "Sin leads to death, but God offers life." },
+      { q: "\u201cAll have sinned and fall short of the glory of God.\u201d", ref: "Romans 3:23", meaning: "Everyone has sinned and needs salvation." },
+    ],
+    "Worship": [
+      { q: "\u201cWhere two or three people meet in my name, I am there with them.\u201d", ref: "Matthew 18:20", meaning: "God is present in worship." },
+      { q: "\u201cWorship the Lord your God. He is the only one you should serve.\u201d", ref: "Matthew 4:10", meaning: "Only God should be worshipped." },
+    ],
+    "Prayer": [
+      { q: "\u201cOur Father in heaven, may your name be honoured.\u201d", ref: "Matthew 6:9", meaning: "Christians pray to God as Father." },
+      { q: "\u201cAsk, and it will be given to you.\u201d", ref: "Matthew 7:7", meaning: "God listens to prayer." },
+    ],
+    "Baptism": [
+      { q: "\u201cGo and make disciples of all nations. Baptize them\u2026\u201d", ref: "Matthew 28:19", meaning: "Baptism welcomes people into Christianity." },
+      { q: "\u201cHe and all his family were baptized.\u201d", ref: "Acts 16:33", meaning: "Whole households were baptised (can include children)." },
+      { q: "\u201cLet the little children come to me\u2026 for the kingdom of heaven belongs to such as these.\u201d", ref: "Matthew 19:14", meaning: "Jesus welcomed children, so some Christians baptise infants." },
+      { q: "\u201cThose who accepted his message were baptized.\u201d", ref: "Acts 2:41", meaning: "People believe first, then are baptised." },
+      { q: "\u201cRepent and be baptized.\u201d", ref: "Acts 2:38", meaning: "A person must turn to God before being baptised." },
+    ],
+    "Eucharist": [
+      { q: "\u201cDo this in remembrance of me.\u201d", ref: "Luke 22:19", meaning: "The Eucharist remembers Jesus\u2019 sacrifice." },
+      { q: "\u201cThis is my body, which is for you.\u201d", ref: "1 Corinthians 11:24", meaning: "Bread represents Jesus\u2019 body." },
+    ],
+    "Love and Ethics": [
+      { q: "\u201cLove your neighbour as you love yourself.\u201d", ref: "Mark 12:31", meaning: "Care for others." },
+      { q: "\u201cLove your enemies. Pray for those who hurt you.\u201d", ref: "Matthew 5:44", meaning: "Love everyone, even enemies." },
+    ],
+    "Forgiveness": [
+      { q: "\u201cForgive, and you will be forgiven.\u201d", ref: "Luke 6:37", meaning: "Forgive others." },
+      { q: "\u201cYou must forgive\u2026 seventy-seven times.\u201d", ref: "Matthew 18:22", meaning: "Forgiveness has no limit." },
+    ],
+  },
+  hinduism: {
+    "Brahman and Atman": [
+      { q: "\u201cAtman is Brahman.\u201d", ref: "Upanishads", meaning: "The individual soul is the same as ultimate reality." },
+      { q: "\u201cThis whole world is Brahman.\u201d", ref: "Upanishads", meaning: "Everything is part of the same ultimate reality." },
+    ],
+    "Samsara and Reincarnation": [
+      { q: "\u201cJust as a person puts on new clothes\u2026 so the soul takes on new bodies.\u201d", ref: "Bhagavad Gita 2:22", meaning: "The soul is reborn again and again." },
+      { q: "\u201cAfter death, the soul is reborn according to its actions.\u201d", ref: "Upanishads", meaning: "Rebirth depends on what you have done." },
+    ],
+    "Karma": [
+      { q: "\u201cA person becomes good by good action, bad by bad action.\u201d", ref: "Upanishads", meaning: "Your actions shape your future." },
+      { q: "\u201cAs you sow, so shall you reap.\u201d", ref: "Upanishads", meaning: "You experience the results of your actions." },
+    ],
+    "Moksha": [
+      { q: "\u201cWhen all desires\u2026 disappear, then the mortal becomes immortal.\u201d", ref: "Upanishads", meaning: "Moksha is freedom from rebirth." },
+      { q: "\u201cFree from desire, they are liberated.\u201d", ref: "Upanishads", meaning: "Letting go leads to moksha." },
+    ],
+    "Dharma": [
+      { q: "\u201cBetter to do one\u2019s own duty imperfectly than another\u2019s perfectly.\u201d", ref: "Bhagavad Gita 3:35", meaning: "Follow your own duty (dharma)." },
+      { q: "\u201cPerform your duty without attachment.\u201d", ref: "Bhagavad Gita", meaning: "Do your duty without worrying about reward." },
+    ],
+    "Yoga": [
+      { q: "\u201cYoga is skill in action.\u201d", ref: "Bhagavad Gita 2:50", meaning: "Acting correctly is a path to spiritual progress." },
+      { q: "\u201cThrough discipline, the self is uplifted.\u201d", ref: "Bhagavad Gita", meaning: "Self-control helps spiritual growth." },
+    ],
+    "Bhakti": [
+      { q: "\u201cFix your mind on me\u2026 you shall live in me.\u201d", ref: "Bhagavad Gita 12:8", meaning: "Devotion brings you closer to God." },
+      { q: "\u201cThose who worship me with love are in me, and I am in them.\u201d", ref: "Bhagavad Gita", meaning: "Loving devotion unites the believer with God." },
+    ],
+    "Worship (Puja)": [
+      { q: "\u201cWhoever offers me with devotion a leaf, a flower, fruit or water, I accept it.\u201d", ref: "Bhagavad Gita 9:26", meaning: "God values sincere worship." },
+      { q: "\u201cWhatever you do, do it as an offering to me.\u201d", ref: "Bhagavad Gita", meaning: "All actions can be acts of worship." },
+    ],
+    "Ahimsa": [
+      { q: "\u201cNon-violence is the greatest duty.\u201d", ref: "Mahabharata", meaning: "Avoid harming living beings." },
+      { q: "\u201cDo not harm any living creature.\u201d", ref: "Hindu teachings", meaning: "Respect all life." },
+    ],
+    "Meditation": [
+      { q: "\u201cWhen meditation is mastered, the mind is unwavering like a flame in a windless place.\u201d", ref: "Bhagavad Gita 6:19", meaning: "Meditation creates a calm, focused mind." },
+      { q: "\u201cPeace comes to those who control their mind.\u201d", ref: "Bhagavad Gita", meaning: "Meditation leads to inner peace." },
+    ],
+  },
+};
+
+// ============================================================
+// FILTER LOGIC
+// ============================================================
+let currentMode = 'match';
+
+function getTopics() {
+  const rel = document.getElementById('rel-sel').value;
+  const sources = rel === 'all' ? [DATA.christianity, DATA.hinduism] : rel === 'christianity' ? [DATA.christianity] : [DATA.hinduism];
+  const seen = new Set(), topics = ['All topics'];
+  sources.forEach(d => Object.keys(d).forEach(t => { if (!seen.has(t)) { seen.add(t); topics.push(t); } }));
+  return topics;
+}
+
+function getQuotes() {
+  const rel = document.getElementById('rel-sel').value;
+  const topic = document.getElementById('topic-sel').value;
+  const sources = rel === 'all' ? [DATA.christianity, DATA.hinduism] : rel === 'christianity' ? [DATA.christianity] : [DATA.hinduism];
+  let out = [];
+  sources.forEach(d => {
+    Object.entries(d).forEach(([t, quotes]) => {
+      if (topic === 'All topics' || topic === t) {
+        quotes.forEach(q => out.push({ ...q, topic: t }));
+      }
+    });
+  });
+  return out;
+}
+
+function getTopicsForQuotes(quotes) {
+  return [...new Set(quotes.map(q => q.topic))];
+}
+
+function populateTopics() {
+  const sel = document.getElementById('topic-sel');
+  const prev = sel.value;
+  const topics = getTopics();
+  sel.innerHTML = topics.map(t => `<option value="${t}">${t}</option>`).join('');
+  if (topics.includes(prev)) sel.value = prev;
+}
+
+function onFilterChange() {
+  populateTopics();
+  if (currentMode === 'match') restartMatch();
+  else if (currentMode === 'sort') restartSort();
+  else restartComplete();
+}
+
+function setMode(mode) {
+  currentMode = mode;
+  document.getElementById('mode-match').style.display = mode === 'match' ? '' : 'none';
+  document.getElementById('mode-sort').style.display = mode === 'sort' ? '' : 'none';
+  document.getElementById('mode-complete').style.display = mode === 'complete' ? '' : 'none';
+  document.querySelectorAll('.mode-btn').forEach((b, i) => {
+    b.classList.toggle('active', ['match','sort','complete'][i] === mode);
+  });
+  if (mode === 'match') restartMatch();
+  else if (mode === 'sort') restartSort();
+  else restartComplete();
+}
+
+function shuffle(a) {
+  const b = [...a];
+  for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; }
+  return b;
+}
+
+// ============================================================
+// MODE 1: MATCH
+// ============================================================
+const BATCH = 6;
+let mPool = [], mBatch = [], mCorrect = 0, mWrong = 0, mTotal = 0, mSelQ = null, mSelD = null;
+
+function restartMatch() {
+  mPool = shuffle(getQuotes());
+  mTotal = mPool.length;
+  mCorrect = 0; mWrong = 0; mSelQ = null; mSelD = null;
+  document.getElementById('m-banner').style.display = 'none';
+  updateMatchScore();
+  nextMatchBatch();
+}
+
+function nextMatchBatch() {
+  mBatch = mPool.splice(0, BATCH);
+  mSelQ = null; mSelD = null;
+  renderMatchBatch();
+}
+
+function renderMatchBatch() {
+  const quotes = shuffle(mBatch.map(q => q));
+  const defs   = shuffle(mBatch.map(q => q));
+  const qc = document.getElementById('m-quotes-col');
+  const dc = document.getElementById('m-defs-col');
+  qc.innerHTML = ''; dc.innerHTML = '';
+
+  const bNum = Math.ceil((mTotal - mPool.length - mBatch.length + 1) / BATCH) || 1;
+  const bTot = Math.ceil(mTotal / BATCH);
+  document.getElementById('m-batch-label').textContent = `Batch ${bNum} of ${bTot} — match ${mBatch.length} quotes to their meanings`;
+
+  quotes.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.idx = mBatch.indexOf(item);
+    el.innerHTML = `${item.q}<div class="ref">${item.ref}</div>`;
+    el.onclick = () => clickMatchQ(el, item);
+    qc.appendChild(el);
+  });
+  defs.forEach(item => {
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.dataset.idx = mBatch.indexOf(item);
+    el.textContent = item.meaning;
+    el.onclick = () => clickMatchD(el, item);
+    dc.appendChild(el);
+  });
+  updateMatchScore();
+}
+
+function clickMatchQ(el, item) {
+  if (el.classList.contains('correct') || el.classList.contains('locked')) return;
+  document.querySelectorAll('#m-quotes-col .card.selected').forEach(c => c.classList.remove('selected'));
+  mSelQ = { el, item };
+  el.classList.add('selected');
+  tryMatchPair();
+}
+
+function clickMatchD(el, item) {
+  if (el.classList.contains('correct') || el.classList.contains('locked')) return;
+  document.querySelectorAll('#m-defs-col .card.selected').forEach(c => c.classList.remove('selected'));
+  mSelD = { el, item };
+  el.classList.add('selected');
+  tryMatchPair();
+}
+
+function tryMatchPair() {
+  if (!mSelQ || !mSelD) return;
+  const { el: qEl, item: qItem } = mSelQ;
+  const { el: dEl, item: dItem } = mSelD;
+  mSelQ = null; mSelD = null;
+  if (qItem.q === dItem.q) {
+    qEl.classList.remove('selected'); qEl.classList.add('correct');
+    dEl.classList.remove('selected'); dEl.classList.add('correct');
+    mCorrect++;
+    updateMatchScore();
+    if (document.querySelectorAll('#m-quotes-col .card:not(.correct)').length === 0) {
+      setTimeout(() => mPool.length > 0 ? nextMatchBatch() : showMatchBanner(), 400);
+    }
+  } else {
+    mWrong++;
+    [qEl, dEl].forEach(el => { el.classList.remove('selected'); el.classList.add('shake'); setTimeout(() => el.classList.remove('shake'), 420); });
+    updateMatchScore();
+  }
+}
+
+function updateMatchScore() {
+  document.getElementById('m-correct').textContent = `✓ ${mCorrect}`;
+  document.getElementById('m-wrong').textContent   = `✗ ${mWrong}`;
+  document.getElementById('m-remain').textContent  = `◈ ${mTotal - mCorrect} left`;
+  document.getElementById('m-prog').style.width    = (mTotal > 0 ? mCorrect/mTotal*100 : 0) + '%';
+}
+
+function showMatchBanner() {
+  const b = document.getElementById('m-banner');
+  b.style.display = 'block';
+  const pct = Math.round(mCorrect/(mCorrect+mWrong)*100)||0;
+  document.getElementById('m-banner-title').textContent = pct===100?'Perfect!':pct>=75?'Well done!':'Keep going!';
+  document.getElementById('m-banner-msg').textContent = `${mCorrect} correct · ${mWrong} incorrect · ${pct}% accuracy`;
+}
+
+// ============================================================
+// MODE 2: SORT
+// ============================================================
+let sPool = [], sIdx = 0, sCorrect = 0, sWrong = 0, sWaiting = false;
+
+function restartSort() {
+  sPool = shuffle(getQuotes());
+  sIdx = 0; sCorrect = 0; sWrong = 0; sWaiting = false;
+  document.getElementById('s-banner').style.display = 'none';
+  renderSortCard();
+}
+
+function renderSortCard() {
+  if (sIdx >= sPool.length) { showSortBanner(); return; }
+  const item = sPool[sIdx];
+  sWaiting = false;
+  document.getElementById('s-quote').textContent = item.q;
+  document.getElementById('s-ref').textContent   = item.ref;
+  document.getElementById('s-feedback').textContent = '';
+  document.getElementById('s-counter').textContent  = `${sIdx+1} of ${sPool.length}`;
+  document.getElementById('s-prog').style.width = ((sIdx)/sPool.length*100) + '%';
+
+  // Build buckets from topics relevant to current filter
+  const allTopics = getTopicsForQuotes(sPool);
+  const correctTopic = item.topic;
+  // Pick up to 3 wrong topics + correct
+  let wrong = shuffle(allTopics.filter(t => t !== correctTopic)).slice(0, 3);
+  const options = shuffle([correctTopic, ...wrong]);
+
+  const bc = document.getElementById('s-buckets');
+  bc.innerHTML = '';
+  options.forEach(t => {
+    const btn = document.createElement('button');
+    btn.className = 'bucket-btn';
+    btn.textContent = t;
+    btn.onclick = () => answerSort(btn, t, correctTopic);
+    bc.appendChild(btn);
+  });
+}
+
+function answerSort(btn, chosen, correct) {
+  if (sWaiting) return;
+  sWaiting = true;
+  const btns = document.querySelectorAll('.bucket-btn');
+  btns.forEach(b => {
+    if (b.textContent === correct) b.classList.add('correct-ans');
+    else if (b === btn && chosen !== correct) b.classList.add('wrong-ans');
+    b.disabled = true;
+  });
+  if (chosen === correct) {
+    sCorrect++;
+    document.getElementById('s-feedback').textContent = '✓ Correct!';
+  } else {
+    sWrong++;
+    document.getElementById('s-feedback').textContent = `✗ This quote belongs to: ${correct}`;
+  }
+  setTimeout(() => { sIdx++; renderSortCard(); }, 1400);
+}
+
+function showSortBanner() {
+  document.getElementById('s-banner').style.display = 'block';
+  document.getElementById('s-prog').style.width = '100%';
+  const pct = Math.round(sCorrect/(sCorrect+sWrong)*100)||0;
+  document.getElementById('s-banner-title').textContent = pct===100?'Perfect!':pct>=75?'Well done!':'Keep going!';
+  document.getElementById('s-banner-msg').textContent = `${sCorrect} correct · ${sWrong} incorrect · ${pct}% accuracy`;
+}
+
+// ============================================================
+// MODE 3: COMPLETE
+// ============================================================
+let cPool = [], cIdx = 0, cCorrect = 0, cWrong = 0, cAnswered = false;
+
+function restartComplete() {
+  cPool = shuffle(getQuotes());
+  cIdx = 0; cCorrect = 0; cWrong = 0; cAnswered = false;
+  document.getElementById('c-banner').style.display = 'none';
+  document.getElementById('c-next').style.display = 'none';
+  renderCompleteCard();
+}
+
+function splitQuote(q) {
+  // Strip outer quotes, split roughly in half at a word boundary
+  const clean = q.replace(/^[\u201c\u201d"]+|[\u201c\u201d"]+$/g, '').trim();
+  const words = clean.split(' ');
+  const mid = Math.floor(words.length / 2);
+  const first = '\u201c' + words.slice(0, mid).join(' ') + '\u2026\u201d';
+  const second = '\u201c\u2026' + words.slice(mid).join(' ') + '\u201d';
+  return { first, second, full: '\u201c' + clean + '\u201d' };
+}
+
+function renderCompleteCard() {
+  if (cIdx >= cPool.length) { showCompleteBanner(); return; }
+  cAnswered = false;
+  const item = cPool[cIdx];
+  const { first, second } = splitQuote(item.q);
+  document.getElementById('c-partial').textContent = first;
+  document.getElementById('c-ref').textContent = item.ref;
+  document.getElementById('c-counter').textContent = `${cIdx+1} of ${cPool.length}`;
+  document.getElementById('c-prog').style.width = (cIdx/cPool.length*100)+'%';
+  document.getElementById('c-next').style.display = 'none';
+
+  // Build distractors from other quotes' second halves
+  const others = shuffle(cPool.filter((_, i) => i !== cIdx)).slice(0, 3).map(o => splitQuote(o.q).second);
+  const options = shuffle([second, ...others]);
+
+  const og = document.getElementById('c-options');
+  og.innerHTML = '';
+  options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = () => answerComplete(btn, opt, second);
+    og.appendChild(btn);
+  });
+}
+
+function answerComplete(btn, chosen, correct) {
+  if (cAnswered) return;
+  cAnswered = true;
+  document.querySelectorAll('.option-btn').forEach(b => {
+    b.disabled = true;
+    if (b.textContent === correct) b.classList.add('correct');
+    else if (b === btn && chosen !== correct) b.classList.add('wrong');
+  });
+  if (chosen === correct) cCorrect++; else cWrong++;
+  document.getElementById('c-next').style.display = 'inline-block';
+}
+
+function nextComplete() {
+  cIdx++;
+  renderCompleteCard();
+}
+
+function showCompleteBanner() {
+  document.getElementById('c-banner').style.display = 'block';
+  document.getElementById('c-next').style.display = 'none';
+  document.getElementById('c-prog').style.width = '100%';
+  const pct = Math.round(cCorrect/(cCorrect+cWrong)*100)||0;
+  document.getElementById('c-banner-title').textContent = pct===100?'Perfect!':pct>=75?'Well done!':'Keep going!';
+  document.getElementById('c-banner-msg').textContent = `${cCorrect} correct · ${cWrong} incorrect · ${pct}% accuracy`;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+populateTopics();
+restartMatch();
+</script>
+</body>
+</html>
